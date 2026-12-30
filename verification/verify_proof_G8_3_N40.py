@@ -146,7 +146,8 @@ def im(a, b):
 
 
 def idiv(a, b):
-    assert b[0] > 0, "interval denominator is not strictly positive"
+    if not (b[0] > 0):
+        raise ValueError("interval denominator is not strictly positive")
     p = [F(x, y) * U1 for x in a for y in b]
     lo, hi = min(p), max(p)
     return (lo.numerator // lo.denominator, -((-hi.numerator) // hi.denominator))
@@ -200,29 +201,35 @@ def inv3(G):
 def verify_certificate(path):
     with open(path, "r", encoding="utf-8") as fh:
         d = json.load(fh)
-    assert (d["m"], d["n"], d["N"]) == (8, 3, 40) and len(d["subspaces"]) == 24
+    if not ((d["m"], d["n"], d["N"]) == (8, 3, 40) and len(d["subspaces"]) == 24):
+        raise ValueError("invalid certificate header or subspace count")
     C = core(F(d["tan_half_t"]))
     I8 = [[ONE if a == b else Z0 for b in range(8)] for a in range(8)]
     for P in C:
         for a in range(8):
             for b in range(8):
-                assert P[a][b] == P[b][a], "core matrix is not symmetric"
+                if P[a][b] != P[b][a]:
+                    raise ValueError("core matrix is not symmetric")
                 s = Z0
                 for k in range(8):
                     s = fadd(s, fmul(P[a][k], P[k][b]))
-                assert s == P[a][b], "core matrix is not idempotent"
-        assert ftr(P, I8) == el(r1=3), "core matrix has wrong trace"
+                if s != P[a][b]:
+                    raise ValueError("core matrix is not idempotent")
+        if ftr(P, I8) != el(r1=3):
+            raise ValueError("core matrix has wrong trace")
     for i in range(16):
         for j in range(i):
             exp = el(r1=F(1, 2) if i // 4 == j // 4 else F(9, 8))
-            assert ftr(C[i], C[j]) == exp, "unexpected core inner product"
+            if ftr(C[i], C[j]) != exp:
+                raise ValueError("unexpected core inner product")
     for f in range(4):
         for a in range(8):
             for b in range(8):
                 s = Z0
                 for k in range(4):
                     s = fadd(s, C[4 * f + k][a][b])
-                assert s == (el(r1=F(3, 2)) if a == b else Z0), "core family not tight"
+                if s != (el(r1=F(3, 2)) if a == b else Z0):
+                    raise ValueError("core family not tight")
     print("step 1 ok: 16 exact projections, 96 pairs at tr = 9/8, 24 pairs at tr = 1/2, families tight")
 
     sel = [[[fiv(x) for x in r] for r in C[4 * f + k]] for f in range(4) for k in range(3)]
@@ -233,7 +240,8 @@ def verify_certificate(path):
     for idx, s in enumerate(d["subspaces"]):
         A = [[iv(x) for x in row] for row in s["A"]]
         K = [[[iv(x) for x in row] for row in k] for k in s["K"]]
-        assert len(A) == 8 and len(K) == 12 and all(len(x) == 3 for x in A)
+        if not (len(A) == 8 and len(K) == 12 and all(len(x) == 3 for x in A)):
+            raise ValueError(f"invalid subspace frame shape for subspace {idx}")
         Gi = inv3(mm(tp(A), A))
         Pi0 = mm(mm(A, Gi), tp(A))
         eps = 0
@@ -264,7 +272,8 @@ def verify_certificate(path):
                 row_sum += max(abs(t[0]), abs(t[1]))
             L = max(L, row_sum)
         e, l = F(eps, U1), F(L, U1)
-        assert l < 1 and e + l * r <= r, f"Newton-Kantorovich test fails for subspace {idx}"
+        if not (l < 1 and e + l * r <= r):
+            raise ValueError(f"Newton-Kantorovich test fails for subspace {idx}")
         worst = (max(worst[0], e), max(worst[1], l))
         PI.append(Pi)
     print(
@@ -280,7 +289,8 @@ def verify_certificate(path):
                 for p, q in zip(x, y):
                     t = ia(t, im(p, q))
             hi = max(hi, t[1])
-    assert F(hi, U1) < F(9, 8), "pair inside the 24-family too close"
+    if not (F(hi, U1) < F(9, 8)):
+        raise ValueError("pair inside the 24-family too close")
     print("step 3 ok: inside the 24-family d^2 >= %.9f > 15/8 = 1.875" % (3 - F(hi, U1)))
     print("ACCEPT: G(3, R^8) [Cohn (8, 3, 40)] minimal d^2 = 15/8 exact (orthoplex bound, optimal)")
 
@@ -295,6 +305,6 @@ if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else default_cert
     try:
         verify_certificate(path)
-    except AssertionError as exc:
+    except ValueError as exc:
         print("REJECT:", exc)
         sys.exit(1)

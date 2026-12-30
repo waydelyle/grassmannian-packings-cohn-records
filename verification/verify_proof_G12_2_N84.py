@@ -84,7 +84,8 @@ def check_frame(U):
             s = O
             for x, y in zip(U[a], U[b]):
                 s = qa(s, qm(x, y))
-            assert s == (q(3) if a == b else O), "base frame is not orthogonal of norm^2 = 3"
+            if s != (q(3) if a == b else O):
+                raise ValueError("base frame is not orthogonal of norm^2 = 3")
 
 
 def trace(X, Y, t):
@@ -126,7 +127,8 @@ def iv_from_frac(val):
 
 def iv_from_range(lo_f, hi_f):
     lo_f, hi_f = F(lo_f), F(hi_f)
-    assert lo_f <= hi_f, "inverted interval endpoints"
+    if not (lo_f <= hi_f):
+        raise ValueError("inverted interval endpoints")
     n_lo = lo_f.numerator * U1
     n_hi = hi_f.numerator * U1
     return (n_lo // lo_f.denominator, -((-n_hi) // hi_f.denominator))
@@ -146,7 +148,8 @@ def im(a, b):
 
 
 def iscale(a, k):
-    assert type(k) is int
+    if type(k) is not int:
+        raise ValueError("scale factor must be an integer")
     return (a[0] * k, a[1] * k) if k >= 0 else (a[1] * k, a[0] * k)
 
 
@@ -162,27 +165,32 @@ def _atan_inv_iv(n, pairs=36):
         s += term
     lo = s
     hi = s + F(1, (4 * pairs + 1) * (n ** (4 * pairs + 1)))
-    assert lo < hi
+    if not (lo < hi):
+        raise ValueError("invalid arctan enclosure endpoints")
     return iv_from_range(lo, hi)
 
 
 def _build_certified_constants():
     # sqrt(3) bracketed strictly via integer square root
     k3 = isqrt(3 << (2 * S))
-    assert k3 * k3 < (3 << (2 * S)) < (k3 + 1) * (k3 + 1)
+    if not (k3 * k3 < (3 << (2 * S)) < (k3 + 1) * (k3 + 1)):
+        raise ValueError("sqrt(3) enclosure failed")
     r3_iv = (k3, k3 + 1)
 
     # pi = 16 arctan(1/5) - 4 arctan(1/239)
     pi_iv = isub(iscale(_atan_inv_iv(5, 50), 16), iscale(_atan_inv_iv(239, 25), 4))
-    assert iv_from_frac(F(314159265, 10 ** 8))[0] <= pi_iv[0]
-    assert pi_iv[1] <= iv_from_frac(F(314159266, 10 ** 8))[1]
+    if not (iv_from_frac(F(314159265, 10 ** 8))[0] <= pi_iv[0]):
+        raise ValueError("pi lower bound sanity check failed")
+    if not (pi_iv[1] <= iv_from_frac(F(314159266, 10 ** 8))[1]):
+        raise ValueError("pi upper bound sanity check failed")
 
     # cos(2 pi m / 13) for m = 1..6 via Taylor sum of degree 2*(L-1) + exact Lagrange bound
     L = 45  # remainder term has degree 2L = 90; (4^90)/90! < 1e-83 << 2^-200
     cos_ivs = []
     for m in range(1, 7):
         x_iv = im(pi_iv, iv_from_frac(F(2 * m, 13)))
-        assert x_iv[0] > 0
+        if not (x_iv[0] > 0):
+            raise ValueError("non-positive angle enclosure")
         x2_iv = im(x_iv, x_iv)
         # Evaluate sum_{k=0}^{L-1} (-1)^k x^{2k} / (2k)!
         acc = (U1, U1)
@@ -203,7 +211,8 @@ def _build_certified_constants():
     for c_iv in cos_ivs:
         s_all = ia(s_all, c_iv)
     neg_half = iv_from_frac(F(-1, 2))
-    assert s_all[0] <= neg_half[0] and neg_half[1] <= s_all[1], "cyclotomic sum enclosure failed"
+    if not (s_all[0] <= neg_half[0] and neg_half[1] <= s_all[1]):
+        raise ValueError("cyclotomic sum enclosure failed")
     return r3_iv, cos_ivs
 
 
@@ -221,7 +230,8 @@ def eval_interval(e):
 
 def base(q1, q2):
     for c in (q1, q2):
-        assert c[0] ** 2 + c[1] ** 2 == 1, "phase not on the unit circle"
+        if c[0] ** 2 + c[1] ** 2 != 1:
+            raise ValueError("phase not on the unit circle")
     ph = lambda c: (q(c[0]), q(c[1]))
     return {
         "A1": ("e", RAT),
@@ -260,12 +270,14 @@ def verify_construction(q1=Q1, q2=Q2):
                 if e == const(M):
                     tight += 13
                     continue
-                assert e != const(2), f"duplicate plane detected for ({a},{b}, shift {t})"
+                if e == const(2):
+                    raise ValueError(f"duplicate plane detected for ({a},{b}, shift {t})")
                 lo_s, hi_s = eval_interval(e)
                 hi_f = F(hi_s, U1)
-                assert hi_f < M, (
-                    f"pair {a},{b}, shift {t}: certified upper bound {float(hi_f):.6f} >= 13/36"
-                )
+                if not (hi_f < M):
+                    raise ValueError(
+                        f"pair {a},{b}, shift {t}: certified upper bound {float(hi_f):.6f} >= 13/36"
+                    )
                 strict += 13
                 if hi_f > max_other_hi:
                     max_other_hi = hi_f
@@ -278,12 +290,14 @@ def verify_construction(q1=Q1, q2=Q2):
             s = O
             for u in P[a][1]:
                 s = qa(s, qm(u[f], u[f]))
-            assert s == q(1), "coordinate plane inner product failed"
+            if s != q(1):
+                raise ValueError("coordinate plane inner product failed")
     # 6 coordinate planes x 78 translated planes (tr = 1/3) + C(6, 2) = 15 orthogonal coordinate pairs (tr = 0)
     strict += 6 * 78 + 15
     zero += 15
 
-    assert tight + strict == 84 * 83 // 2 == 3486, "pair count mismatch"
+    if not (tight + strict == 84 * 83 // 2 == 3486):
+        raise ValueError("pair count mismatch")
     max_strict = max(max_other_hi, F(1, 3))
     print(
         f"pairs with tr = 13/36 exactly: {tight}; strictly smaller: {strict} "
@@ -298,6 +312,6 @@ def verify_construction(q1=Q1, q2=Q2):
 if __name__ == "__main__":
     try:
         verify_construction()
-    except AssertionError as exc:
+    except ValueError as exc:
         print("REJECT:", exc)
         sys.exit(1)

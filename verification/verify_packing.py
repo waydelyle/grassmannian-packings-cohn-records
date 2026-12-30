@@ -99,7 +99,8 @@ def verify(m, n, N, path):
             if best is None or d2 < best[0]:
                 best = (d2, i, j)
 
-    assert pairs == N * (N - 1) // 2
+    if pairs != N * (N - 1) // 2:
+        raise ValueError(f"pair count mismatch: {pairs} != {N * (N - 1) // 2}")
     return best
 
 

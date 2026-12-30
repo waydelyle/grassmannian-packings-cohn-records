@@ -54,22 +54,26 @@ def verify_certificate(path):
     D = c["denominator"]
     P = c["projectors_times_96"]
     m, n, N = c["m"], c["n"], c["N"]
-    assert D == 96 and (m, n, N) == (9, 3, 63) and len(P) == N, "invalid certificate header"
+    if not (D == 96 and (m, n, N) == (9, 3, 63) and len(P) == N):
+        raise ValueError("invalid certificate header")
 
     for k, A in enumerate(P):
-        assert len(A) == m and all(
-            len(r) == m and all(len(e) == 8 and all(type(z) is int for z in e) for e in r)
-            for r in A
-        ), f"matrix {k} has invalid shape or non-integer entries"
+        if not (
+            len(A) == m
+            and all(
+                len(r) == m and all(len(e) == 8 and all(type(z) is int for z in e) for e in r)
+                for r in A
+            )
+        ):
+            raise ValueError(f"matrix {k} has invalid shape or non-integer entries")
         for i in range(m):
             for j in range(m):
-                assert A[i][j] == A[j][i], f"matrix {k} is not symmetric"
-                assert dot((A[i][t], A[t][j]) for t in range(m)) == [D * z for z in A[i][j]], (
-                    f"matrix {k} is not idempotent"
-                )
-        assert [sum(A[i][i][t] for i in range(m)) for t in range(8)] == [n * D] + [0] * 7, (
-            f"matrix {k} has wrong trace"
-        )
+                if A[i][j] != A[j][i]:
+                    raise ValueError(f"matrix {k} is not symmetric")
+                if dot((A[i][t], A[t][j]) for t in range(m)) != [D * z for z in A[i][j]]:
+                    raise ValueError(f"matrix {k} is not idempotent")
+        if [sum(A[i][i][t] for i in range(m)) for t in range(8)] != [n * D] + [0] * 7:
+            raise ValueError(f"matrix {k} has wrong trace")
 
     hist = Counter()
     adj = [[] for _ in range(N)]
@@ -78,10 +82,12 @@ def verify_certificate(path):
         tr_mat[i][i] = n * D * D
         for j in range(i):
             t = dot((P[i][a][b], P[j][a][b]) for a in range(m) for b in range(m))
-            assert not any(t[1:]), f"pair ({j},{i}) has irrational inner product"
+            if any(t[1:]):
+                raise ValueError(f"pair ({j},{i}) has irrational inner product")
             val = t[0]
             hist[val] += 1
-            assert val <= D * D, f"pair ({j},{i}) closer than orthoplex bound (tr > 1)"
+            if val > D * D:
+                raise ValueError(f"pair ({j},{i}) closer than orthoplex bound (tr > 1)")
             tr_mat[i][j] = tr_mat[j][i] = val
             if val < D * D:
                 adj[i].append(j)
@@ -98,7 +104,8 @@ def verify_certificate(path):
         for i in range(m)
         for j in range(m)
     )
-    assert sum_ok, "sum of projections is not 21 I_9"
+    if not sum_ok:
+        raise ValueError("sum of projections is not 21 I_9")
 
     # Connected components of the non-tight graph (tr < 1)
     seen = [False] * N
@@ -120,31 +127,36 @@ def verify_certificate(path):
 
     triples = [f for f in families if len(f) == 3]
     tetrads = [f for f in families if len(f) == 4]
-    assert len(triples) == 13 and len(tetrads) == 6 and len(families) == 19, (
-        f"expected 13 triples + 6 tetrads, found {sorted(len(f) for f in families)}"
-    )
+    if not (len(triples) == 13 and len(tetrads) == 6 and len(families) == 19):
+        raise ValueError(
+            f"expected 13 triples + 6 tetrads, found {sorted(len(f) for f in families)}"
+        )
 
     # Verify each triple sums to I_9 with within-triple trace 0,
     # and each tetrad sums to (4/3) I_9 with within-tetrad trace 1/3.
     for fam in triples:
         for idx_a, u in enumerate(fam):
             for v in fam[idx_a + 1:]:
-                assert tr_mat[u][v] == 0, "triple pair is not orthogonal"
+                if tr_mat[u][v] != 0:
+                    raise ValueError("triple pair is not orthogonal")
         for i in range(m):
             for j in range(m):
                 tot = [sum(P[k][i][j][t] for k in fam) for t in range(8)]
                 exp = [D] + [0] * 7 if i == j else [0] * 8
-                assert tot == exp, "orthogonal triple does not sum to I_9"
+                if tot != exp:
+                    raise ValueError("orthogonal triple does not sum to I_9")
 
     for fam in tetrads:
         for idx_a, u in enumerate(fam):
             for v in fam[idx_a + 1:]:
-                assert tr_mat[u][v] * 3 == D * D, "tetrad pair does not have trace 1/3"
+                if tr_mat[u][v] * 3 != D * D:
+                    raise ValueError("tetrad pair does not have trace 1/3")
         for i in range(m):
             for j in range(m):
                 tot = [sum(P[k][i][j][t] for k in fam) for t in range(8)]
                 exp = [4 * (D // 3)] + [0] * 7 if i == j else [0] * 8
-                assert tot == exp, "tight tetrad does not sum to (4/3) I_9"
+                if tot != exp:
+                    raise ValueError("tight tetrad does not sum to (4/3) I_9")
 
     # Exact span dimension in Sym_0(R^9):
     # Cross-family pairs have tr(P_u P_v) = 1, so <P_u - I/3, P_v - I/3> = 0.
@@ -152,7 +164,8 @@ def verify_certificate(path):
     # Gram matrix (8/3) I_4 - (2/3) J_4 (rank 3).
     # Orthogonal direct sum gives exact dimension 13*2 + 6*3 = 44 = dim Sym_0(R^9).
     span_dim = len(triples) * 2 + len(tetrads) * 3
-    assert span_dim == m * (m + 1) // 2 - 1 == 44, "does not span Sym_0(R^9)"
+    if not (span_dim == m * (m + 1) // 2 - 1 == 44):
+        raise ValueError("does not span Sym_0(R^9)")
 
     print("ACCEPT: G(3, R^9) [Cohn (9, 3, 63)] exact over Q(sqrt(2), sqrt(3), sqrt(5))")
     for t, k in sorted(hist.items(), reverse=True):
@@ -172,6 +185,6 @@ if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else default_cert
     try:
         verify_certificate(path)
-    except AssertionError as exc:
+    except ValueError as exc:
         print("REJECT:", exc)
         sys.exit(1)

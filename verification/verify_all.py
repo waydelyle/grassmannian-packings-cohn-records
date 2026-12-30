@@ -41,8 +41,10 @@ def _check_one_cell(row):
     floored = vp.floor_dec(d2, 14)
     claimed = row["new_d2_lower_bound"]
     baseline = F(row["best_public_d2"])
-    assert floored == claimed, f"({m},{n},{N}): floored {floored} != CSV {claimed}"
-    assert d2 > baseline, f"({m},{n},{N}): {floored} does not beat baseline {row['best_public_d2']}"
+    if floored != claimed:
+        raise ValueError(f"({m},{n},{N}): floored {floored} != CSV {claimed}")
+    if not (d2 > baseline):
+        raise ValueError(f"({m},{n},{N}): {floored} does not beat baseline {row['best_public_d2']}")
     return (m, n, N, floored, j, i, row["tier"])
 
 
@@ -63,7 +65,7 @@ def run_negative_controls():
         try:
             v9.verify_certificate(p)
             raise RuntimeError("Control 1 FAILED: corrupted G(3,R^9) idempotence was accepted")
-        except AssertionError as exc:
+        except ValueError as exc:
             print(f"  [PASS] Control 1 rejected corrupted G(3,R^9) idempotence: {exc}")
             passed += 1
     finally:
@@ -79,7 +81,7 @@ def run_negative_controls():
         try:
             v9.verify_certificate(p)
             raise RuntimeError("Control 2 FAILED: duplicate G(3,R^9) projector was accepted")
-        except AssertionError as exc:
+        except ValueError as exc:
             print(f"  [PASS] Control 2 rejected duplicate G(3,R^9) projector: {exc}")
             passed += 1
     finally:
@@ -99,7 +101,7 @@ def run_negative_controls():
         try:
             v8.verify_certificate(p)
             raise RuntimeError("Control 3 FAILED: perturbed G(3,R^8) NK center was accepted")
-        except AssertionError as exc:
+        except ValueError as exc:
             print(f"  [PASS] Control 3 rejected perturbed G(3,R^8) NK box: {exc}")
             passed += 1
     finally:
@@ -109,7 +111,7 @@ def run_negative_controls():
     try:
         v12.verify_construction(q1=(F(-187, 205), F(-84, 205)), q2=v12.Q2)
         raise RuntimeError("Control 4 FAILED: wrong phase in G(2,R^12) was accepted")
-    except AssertionError as exc:
+    except ValueError as exc:
         print(f"  [PASS] Control 4 rejected wrong phase in G(2,R^12): {exc}")
         passed += 1
 
@@ -126,7 +128,8 @@ def run_negative_controls():
         p = tf.name
     try:
         d2_bad, _, _ = vp.verify(5, 2, 32, p)
-        assert d2_bad < F("1.07716549348"), "Control 5 FAILED: perturbed (5,2,32) still beat baseline"
+        if not (d2_bad < F("1.07716549348")):
+            raise ValueError("Control 5 FAILED: perturbed (5,2,32) still beat baseline")
         print(
             f"  [PASS] Control 5 rejected perturbed (5,2,32): d^2 = {vp.floor_dec(d2_bad, 14)} < baseline"
         )
@@ -157,7 +160,8 @@ def run_negative_controls():
         p = tf.name
     try:
         d2_dup, _, _ = vp.verify(5, 2, 32, p)
-        assert d2_dup == 0, "Control 7 FAILED: duplicate subspace did not give d^2 = 0"
+        if d2_dup != 0:
+            raise ValueError("Control 7 FAILED: duplicate subspace did not give d^2 = 0")
         print("  [PASS] Control 7 detected duplicate subspace: exact d^2 = 0")
         passed += 1
     finally:
@@ -200,7 +204,8 @@ def main():
     csv_path = os.path.join(REPO_ROOT, "data", "new_records.csv")
     with open(csv_path, "r", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    assert len(rows) == 90, f"expected 90 rows, found {len(rows)}"
+    if len(rows) != 90:
+        raise ValueError(f"expected 90 rows, found {len(rows)}")
 
     workers = min(8, os.cpu_count() or 1)
     with ProcessPoolExecutor(max_workers=workers) as ex:

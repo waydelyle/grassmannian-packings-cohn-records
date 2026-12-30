@@ -1,5 +1,6 @@
 {
   "checked_at_utc": "2026-12-30T05:24:08Z",
+  "scope": "Pre-release summary receipt covering Henry Cohn's MIT table (all 90 cells checked against parsed_rows) and commit-HEAD snapshots for TheBenMeadows/packing-records and BIOSxDELIRIUM/records-and-proofs only; does not contain per-cell values for the other 10 audited public repositories/datasets.",
   "cohn_live_table": {
     "url": "https://cohn.mit.edu/grassmannian/",
     "http_date": "Wed, 30 Dec 2026 05:24:09 GMT",

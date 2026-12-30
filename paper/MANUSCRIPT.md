@@ -38,7 +38,7 @@ on the sphere of squared Frobenius radius `R^2 = tr(X_i^2) = n(m - n)/m`, with `
 - **Simplex (Rankin) bound** (for `N <= D + 1`): `d^2 <= R^2 * N / (N - 1)`.
 - **Orthoplex bound** (Conway, Hardin, and Sloane 1996; for `N > D + 1 = m(m + 1)/2`): Any `N > D + 1` points in `R^D` admit a nonzero affine dependence; separating positive and negative coefficients yields two equal positive linear combinations of disjoint subsets, forcing `<X_i, X_j> >= 0` for at least one distinct pair `i != j`, and hence `d^2 <= R^2 = n(m - n)/m`.
 
-Equality at the orthoplex bound further constrains `N`. In general `N <= 2D`, and for Grassmannian projections with `r = ceil(m / n) - 1`, E. Fadeev (`BIOSxDELIRIUM`, 2026) established the tighter general cardinality ceiling
+Equality at the orthoplex bound further constrains `N`. In general `N <= 2D`, and for Grassmannian projections with `r = m / n - 1` if `n` divides `m` and `r = ceil(m / n)` otherwise, E. Fadeev (`BIOSxDELIRIUM`, 2026, Theorem 3) established the tighter general cardinality ceiling
 
 ```text
 N <= D + floor(D / r),
@@ -96,8 +96,8 @@ dim span{X_0, ..., X_{62}} = 13 * 2 + 6 * 3 = 26 + 18 = 44 = dim Sym_0(R^9).
 ```
 
 This settles two structural questions immediately:
-1. **Non-tensor-lifting originality (King 2021):** Lifting a real line packing `{v_i}` from `G(1, R^3)` to `G(3, R^9)` via `P_i = (v_i v_i^T) \otimes I_3` satisfies `tr(P_i P_j) = 3 (v_i . v_j)^2 <= 1` iff `|v_i . v_j| <= 1/sqrt(3)`, which can hold for at most `N = 7` lines in `R^3` (the optimal `N = 8` line packing in `R^3` has `d^2 = 0.5806 < 2/3`) and spans at most `dim Sym_0(R^3) = 5` dimensions inside `Sym_0(R^9)`. Our `13 triples + 6 tetrads` configuration spans all 44 dimensions of `Sym_0(R^9)` and is genuinely irreducible.
-2. **Proximity to the cardinality ceiling:** Every orthogonal triple removes 2 dimensions and every tight tetrad removes 3 dimensions from `Sym_0(R^9)`, yielding `N = 44 + 19 = 63` (just 3 below Fadeev's ceiling `44 + 22 = 66`, which would require 22 orthogonal triples and 0 tetrads). Whether `N = 64, 65, 66` admit `d^2 = 2` remains open.
+1. **Non-tensor-lifting originality (King 2021):** Lifting a real line packing `{v_i}` from `G(1, R^3)` to `G(3, R^9)` via `P_i = (v_i v_i^T) \otimes I_3` satisfies `tr(P_i P_j) = 3 (v_i . v_j)^2 <= 1` iff `|v_i . v_j| <= 1/sqrt(3)`, which can hold for at most `N = 7` lines in `R^3` (the optimal `N = 8` line packing in `R^3` has `d^2 = 0.5806 < 2/3`) and spans at most `dim Sym_0(R^3) = 5` dimensions inside `Sym_0(R^9)`. Our `13 triples + 6 tetrads` configuration spans all 44 dimensions of `Sym_0(R^9)`, ruling out any tensor-lifting origin.
+2. **Proximity to the cardinality ceiling:** Every orthogonal triple removes 2 dimensions and every tight tetrad removes 3 dimensions from `Sym_0(R^9)`, yielding `N = 44 + 19 = 63` (just 3 below Fadeev's ceiling `44 + 22 = 66`, which would require 22 orthogonal triples and 0 tetrads). At `v1.0.0` release, whether `N = 64, 65, 66` admit `d^2 = 2` remained open; the author's subsequent same-day companion release (`doi:10.5281/zenodo.25799133`) reports an exact `d^2 = 2` packing at `N = 64`, leaving `N = 65, 66` open.
 
 ### 2.3 Discovery Provenance (`N = 54 -> N = 63` Chain)
 
@@ -175,22 +175,30 @@ Four verified cells exhibit gains smaller than `1e-5` and are excluded from the 
 
 ### Per-Cell Seed Provenance and Live Comparison Scope
 
-Many numerical improvements were obtained by basin-hopping, local perturbation, or neighbouring-`N` transfer from public coordinates, while 33 cells also beat their baseline from fresh finite-group orbit starts (including pure group-orbit discoveries such as `G(3, R^7)` `(7, 3, 24)`, `G(2, R^8)` `(8, 2, 26)`, `G(2, R^9)` `(9, 2, 26)`, `G(3, R^9)` `(9, 3, 37)`, `G(2, R^10)` `(10, 2, 31)`, `(10, 2, 37)`, `G(2, R^11)` `(11, 2, 32)`, `(11, 2, 35)`, and the exact constructions in `G(3, R^8)` and `G(2, R^12)`). Every row of [`data/new_records.csv`](../data/new_records.csv) explicitly records `seed_author` and `seed_origin`.
+Many numerical improvements were obtained by basin-hopping, local perturbation, or neighbouring-`N` transfer from public coordinates, while **35 cells** also beat their baseline from fresh finite-group orbit starts (as flagged in `data/new_records.csv`: **14 pure fresh group-orbit constructions**, namely the 9 numerical cells `G(3, R^7)` `(7, 3, 24)`, `G(2, R^8)` `(8, 2, 26)`, `G(3, R^8)` `(8, 3, 43)`, `G(2, R^9)` `(9, 2, 26)`, `G(3, R^9)` `(9, 3, 37)`, `G(2, R^10)` `(10, 2, 31)`, `(10, 2, 37)`, `G(2, R^11)` `(11, 2, 32)`, `(11, 2, 35)` plus the exact constructions in `G(3, R^8)` `(8, 3, 40)` and `G(2, R^12)` `(12, 2, 81..84)`, together with **21 cells** where a fresh group-orbit start independently beat the baseline prior to basin-hopping refinement with a pool that also included a public coordinate seed). Every row of [`data/new_records.csv`](../data/new_records.csv) explicitly records `seed_author` and `seed_origin`.
 
-All 90 cells were checked live prior to release against:
+All 90 cells were checked live prior to release against Henry Cohn's MIT table and **12 public repositories/datasets**:
 - Henry Cohn's MIT table (`https://cohn.mit.edu/grassmannian/`, `Last-Modified: Wed, 30 Dec 2026 04:26:29 GMT`)
 - `TheBenMeadows/packing-records` (`v1.12.0`, commit `95fba5d8d5`)
 - `BIOSxDELIRIUM/records-and-proofs` (E. Fadeev, commit `867c291f44`)
 - D. Bentley (`v0.13.0`, `doi:10.5281/zenodo.25766119` and optimal-packing preprints `zenodo.25573035`, `25670344`)
 - `inSeas0n/grassmannian-records` (J. D. Endres), `verifyhash/coding-theory-records`, `nondoli11/grassmannian-records`, `calistra-labs/calistra-math-proofs`, `elder-plinius/V3R1T4S`, `Ge-limin/math`, MinMax Arena P64, `gskopp/SubspacePackingsDatabase`, and `gnikylime/GameofSloanes`.
 
-Zero cells were matched, tied, or beaten across all 12 audited public sources.
+Zero cells were matched, tied, or beaten across Cohn's live table and all 12 audited public repositories/datasets at release. The machine-readable receipt [`data/live_diff_receipt.json`](../data/live_diff_receipt.json) records the pre-release summary for Cohn's live table and commit-HEAD snapshots for Meadows and Fadeev only (it does not store per-cell values for the other 10 repositories/datasets).
+
+### Post-Release Table Status and Companion Cross-Reference (30 Dec 2026, 17:27 UTC)
+
+Following publication of `v1.0.0` (`2026-12-30 05:27 UTC`), Henry Cohn's live MIT table (`Last-Modified: Wed, 30 Dec 2026 17:27:31 GMT`, 3,511 rows) cites this release as reference `[52]` and credits it on **80 of 90 cells**: all **17/17 exact cells** (all 13 orthoplex-optimal cells read `tight bound [52]`, plus all 4 exact `G(2, R^12)` plateau cells), **60/69 substantial numerical cells** (77/86 substantial cells overall), and **3/4 archived marginal cells**. Ten cells were improved later the same day (zero prior anticipation at `05:27 UTC`):
+- **7 cells** by the author's companion `N = 64` release (`doi:10.5281/zenodo.25799133`, `16:03 UTC`): `(9, 3, 64)` (`1.9749145178 -> 2`, exact orthoplex-optimal), `(8, 3, 41)` (`1.8719396567 -> 1.8719405572`), `(8, 3, 43)` (`1.8639132730 -> 1.8641328587`), `(8, 3, 45)` (`1.8564644973 -> 1.8564655971`), `(8, 3, 46)` (`1.8535272976 -> 1.8536497543`), `(10, 4, 64)` (`2.3935261790 -> 2.3935288188`), and `(10, 4, 65)` (`2.3922975928 -> 2.3922991661`).
+- **3 cells** by D. Bentley `v0.14.0` (`08:45 UTC`): `(10, 4, 63)` (`2.3958095857 -> 2.3958296025`), `(11, 4, 76)` (`2.5357639542 -> 2.5357673488`), and archived marginal cell `(6, 3, 47)` (`1.3642922514 -> 1.3642934329`).
+
+Release `v1.0.1` preserves all 90 decimal witnesses in `packings/` and both exact/interval certificates in `certificates/` byte-identical to `v1.0.0`.
 
 ---
 
 ## 6. Verification Architecture, Positive Controls, and Hostile Negative Controls
 
-Running `python3 verification/verify_all.py` executes the full self-contained verification pipeline:
+Running `python3 -O verification/verify_all.py` (or `python3 verification/verify_all.py`; all verification checks raise explicit `ValueError` exceptions with zero bare `assert` statements, so `-O` cannot bypass any check) executes the full self-contained verification pipeline:
 1. Exact algebraic check of `G(3, R^9)` `N = 63` (symmetry, idempotence, trace, distance histogram, `21 I_9` tightness, `13 triples + 6 tetrads` decomposition, and `44 / 44` full-space span in `Sym_0(R^9)`).
 2. Exact core + 200-bit outward-rounded interval NK contraction check of `G(3, R^8)` `N = 40`.
 3. Symbolic + 200-bit outward-rounded interval check of `G(2, R^12)` `N = 84` over all `3,486` pairs.
@@ -210,8 +218,8 @@ Running `python3 verification/verify_all.py` executes the full self-contained ve
 
 ## 7. Honest Limitations and Null Result on Real Equiangular Lines
 
-1. **Table volatility:** Cohn's Grassmannian table is actively contested on a daily basis; priority of the 69 substantial numerical lower bounds is anchored to the recorded UTC pre-release diff timestamp in `data/live_diff_receipt.json`.
-2. **Open structural questions:** The full automorphism group and compact generator law behind the `13 triples + 6 tetrads` configuration in `G(3, R^9)` `N = 63` (and whether `N = 64, 65, 66` can attain `d^2 = 2`) remain open. Likewise, `G(3, R^8)` `N = 40` relies on a certified NK existence proof rather than closed-form algebraic coordinates for its 24 non-core subspaces, and `G(2, R^12)` `N = 81..84` is not claimed optimal.
+1. **Table volatility:** Cohn's Grassmannian table is actively contested on a daily basis; priority of the 69 substantial numerical lower bounds at `v1.0.0` release (`05:27 UTC`) is anchored to the UTC pre-release summary receipt in `data/live_diff_receipt.json` (which records Cohn's live table summary and commit-HEAD snapshots for Meadows and Fadeev). As documented in Section 5, 80 of 90 cells (including all 17 exact cells) remained credited to `[52]` on Cohn's live table as of `2026-12-30 17:27 UTC`, with 10 later same-day improvements (7 by the author's companion release `doi:10.5281/zenodo.25799133` and 3 by D. Bentley `v0.14.0`).
+2. **Open structural questions:** At `v1.0.0` release, a compact generator law behind the `13 triples + 6 tetrads` configuration in `G(3, R^9)` `N = 63`, its projective automorphism group, and whether `N = 64, 65, 66` can attain `d^2 = 2` were open. The author's subsequent same-day companion release (`doi:10.5281/zenodo.25799133`) reports an exact `d^2 = 2` packing at `N = 64` (leaving `N = 65, 66` open) and reports a trivial projective automorphism group for the `N = 63` configuration. Likewise, `G(3, R^8)` `N = 40` is an interval-certified computer-assisted existence proof rather than closed-form algebraic coordinates for its 24 non-core subspaces, and `G(2, R^12)` `N = 81..84` is not claimed optimal.
 3. **Null result on real equiangular lines (`N(42)`):** In a separate search logged in `data/dead_end_ledger.csv`, hyperplane sections of the Taylor two-graph on `q^3 + 1` points reproduced the known constructions of 16 lines in `R^6` (`q = 3`) and 90 lines in `R^{20}` (`q = 5`), but yielded at most 248 lines in `R^{42}` (`q = 7`), below the known record `N(42) >= 276` (`OEIS A002853`). No improvement is claimed for real equiangular lines.
 4. **Complex Grassmannians:** Only real Grassmannians `G(n, R^m)` with `n >= 2` were targeted; complex Grassmannians `G(n, C^m)` were not searched.
 
@@ -223,13 +231,14 @@ Running `python3 verification/verify_all.py` executes the full self-contained ve
 2. N. J. A. Sloane, *Packings in Grassmannian spaces* (1997 table), archived as reference `[58]` in H. Cohn's MIT table.
 3. P. W. Shor and N. J. A. Sloane, *A family of optimal packings in Grassmannian manifolds*, J. Algebraic Combin. 7 (1998), 157-163.
 4. A. R. Calderbank, R. H. Hardin, E. M. Rains, P. W. Shor, and N. J. A. Sloane, *A group-theoretic framework for the construction of packings in Grassmannian spaces*, J. Algebraic Combin. 9 (1999), 129-140, `arXiv:math/0208002`.
-5. M. Kocak and M. Niepel, *Families of optimal packings in real and complex Grassmannian spaces*, J. Algebraic Combin. 45 (2017), 767-776, `doi:10.1007/s10801-016-0708-3`.
-6. B. G. Bodmann and J. I. Haas, *Maximal orthoplectic fusion frames from mutually unbiased bases and block designs*, Proc. Amer. Math. Soc. 146 (2018), 2601-2615, `arXiv:1607.04546`.
-7. E. J. King, *Creating subspace packings from other subspace packings*, Linear Algebra Appl. 625 (2021), 68-80, `arXiv:1902.07145`.
-8. S. R. Davis, *Existence of Equiangular Tight Fusion Frames via Newton-Kantorovich*, M.S. Thesis, Air Force Institute of Technology (2024), `AFIT-ENC-MS-24-M-001`, `https://scholar.afit.edu/etd/7791/`.
+5. M. Kocak and M. Niepel, *Families of optimal packings in real and complex Grassmannian spaces*, J. Algebraic Combin. 45 (2017), 129-148, `doi:10.1007/s10801-016-0702-x`.
+6. B. G. Bodmann and J. I. Haas, *Maximal orthoplectic fusion frames from mutually unbiased bases and block designs*, Proc. Amer. Math. Soc. 146 (2018), 2601-2616, `arXiv:1607.04546`.
+7. E. J. King, *Constructing subspace packings from other packings*, Linear Algebra Appl. 625 (2021), 68-80, `arXiv:1902.07145`.
+8. S. R. Davis, *Proving the Existence of Equichordal Tight Fusion Frames using the Newton-Kantorovich Theorem*, M.S. Thesis, Air Force Institute of Technology (2024), `AFIT-ENC-MS-24-M-001`, `https://scholar.afit.edu/etd/7791/`.
 9. E. Fadeev (`BIOSxDELIRIUM`), *Records and proofs for Grassmannian packings* (2026), `https://github.com/BIOSxDELIRIUM/records-and-proofs`.
-10. D. Bentley, *Group-orbit packings in real Grassmannians, with exact certificates* (v0.13.0, 2026), `doi:10.5281/zenodo.25766119` (concept `doi:10.5281/zenodo.25521509`; optimal-packing preprints `zenodo.25573035`, `zenodo.25670344`).
+10. D. Bentley, *Group-orbit packings in real Grassmannians, with exact certificates* (v0.13.0, 2026), `doi:10.5281/zenodo.25766119` (concept `doi:10.5281/zenodo.25521509`; optimal-packing preprints `zenodo.25573035`, `zenodo.25670344`; subsequent `v0.14.0` release on 30 December 2026).
 11. B. Meadows, *packing-records: candidate improvements to record tables for packing, codes, energy and Thomson problems* (v1.12.0, 2026), `https://github.com/TheBenMeadows/packing-records`.
-12. H. Cohn, *Table of packings in Grassmannian spaces*, MIT (live table, `Last-Modified: Wed, 30 Dec 2026 04:26:29 GMT`), `https://cohn.mit.edu/grassmannian/`.
+12. H. Cohn, *Table of packings in Grassmannian spaces*, MIT (live table, `Last-Modified: Wed, 30 Dec 2026 04:26:29 GMT`; post-release check `Last-Modified: Wed, 30 Dec 2026 17:27:31 GMT`), `https://cohn.mit.edu/grassmannian/`.
 13. J. D. Endres (`inSeas0n`), *grassmannian-records* (2026), `https://github.com/inSeas0n/grassmannian-records`, `doi:10.5281/zenodo.24975413`.
 14. Additional public 2026 packing repositories checked with zero overlapping improvements: `verifyhash/coding-theory-records`, `nondoli11/grassmannian-records`, `calistra-labs/calistra-math-proofs`, `elder-plinius/V3R1T4S`, `Ge-limin/math`, MinMax Arena P64 (`https://minmaxarena.com/en/problems/subspace-packing`), `gskopp/SubspacePackingsDatabase`, and `gnikylime/GameofSloanes`.
+15. W. Lyle, *Companion release extending orthoplex-optimal packings in G(3, R^9) to N = 64* (30 December 2026), `doi:10.5281/zenodo.25799133`.
