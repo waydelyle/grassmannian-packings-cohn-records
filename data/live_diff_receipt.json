@@ -1,0 +1,27 @@
+{
+  "checked_at_utc": "2026-12-30T05:24:08Z",
+  "cohn_live_table": {
+    "url": "https://cohn.mit.edu/grassmannian/",
+    "http_date": "Wed, 30 Dec 2026 05:24:09 GMT",
+    "last_modified": "Wed, 30 Dec 2026 04:26:29 GMT",
+    "parsed_rows": 3511,
+    "cells_checked": 90,
+    "substantial_cells": 86,
+    "marginal_cells": 4,
+    "baseline_mismatches": 0,
+    "cells_beaten_or_tied": 0
+  },
+  "upstream_repositories": {
+    "TheBenMeadows/packing-records": {
+      "date": "2026-12-30T02:16:40Z",
+      "message": "Merge pull request #33 from TheBenMeadows/data-v1.12.0",
+      "sha": "95fba5d8d5cd350d886621561d985948bed2c4a5"
+    },
+    "BIOSxDELIRIUM/records-and-proofs": {
+      "date": "2026-12-29T14:54:14Z",
+      "message": "Scheduled search: 9 packings gaining more than 0.000001, 6 smaller gains (7 new rows)",
+      "sha": "867c291f44230a3e160eee113b1ecaf5785ad417"
+    }
+  },
+  "verdict": "PASS_0_BEATEN_OR_TIED"
+}

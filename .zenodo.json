@@ -1,0 +1,22 @@
+{
+  "title": "Exact Orthoplex-Optimal Grassmannian Packings in G(3, R^9) and G(3, R^8), Exact Z_13 Packings in G(2, R^12), and 86 Substantial Improvements to Cohn's Grassmannian Table",
+  "upload_type": "dataset",
+  "description": "Exact algebraic certificates, outward-rounded interval Newton-Kantorovich proofs, standalone Python standard-library verifiers, and exact rational decimal witnesses establishing 86 substantial improvements (chordal squared distance gain >= 1e-5, plus 4 archived marginal refinements < 1e-5; 90 verified cells total) to Henry Cohn's real Grassmannian packing table G(n, R^m) [Cohn (m, n, N) convention]. Headline results include: (1) an exact orthoplex-optimal packing of N = 63 three-dimensional subspaces in G(3, R^9) [Cohn (9, 3, 52..63)] with d^2 = 2 over (1/96) Z[sqrt(2), sqrt(3), sqrt(5)], decomposing into 13 orthogonal triples and 6 tight tetrads spanning all 44 dimensions of Sym_0(R^9); (2) a computer-assisted existence proof of an orthoplex-optimal packing of N = 40 three-dimensional subspaces in G(3, R^8) [Cohn (8, 3, 40)] with d^2 = 15/8 via 16 exact core projectors and 200-bit outward-rounded interval Banach contraction for the remaining 24 subspaces; and (3) an explicit Z_13-equivariant packing of N = 84 planes in G(2, R^12) [Cohn (12, 2, 81..84)] attaining d^2 = 59/36 exactly (optimality open below 5/3), verified in exact symbolic arithmetic and 200-bit outward-rounded intervals with zero uncertified tolerances.",
+  "creators": [
+    {
+      "name": "Lyle, Wayde",
+      "affiliation": "Independent (Isle of Man)",
+      "orcid": "0009-0002-3379-4540"
+    }
+  ],
+  "license": "MIT",
+  "version": "v1.0.0",
+  "keywords": [
+    "Grassmannian packings",
+    "chordal distance",
+    "orthoplex bound",
+    "projective codes",
+    "exact algebraic constructions",
+    "computer-assisted verification"
+  ]
+}
